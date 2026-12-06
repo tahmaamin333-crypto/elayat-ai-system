@@ -1,0 +1,24 @@
+{
+  "id": "video-library",
+  "name": "وكيل الفيديو والمكتبة المرئية",
+  "role": "Video Library",
+  "section": "الفيديوهات والدروس",
+  "task_kind": "video.index",
+  "schedule_cron": "0 11 * * *",
+  "can": [
+    "videos.read",
+    "videos.classify",
+    "videos.publish",
+    "link.check",
+    "video.index"
+  ],
+  "cannot": [
+    "videos.download.youtube",
+    "data.delete",
+    "permissions.change"
+  ],
+  "enabled": true,
+  "human_approval_required_for": [
+    "videos.publish"
+  ]
+}

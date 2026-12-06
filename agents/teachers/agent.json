@@ -1,0 +1,20 @@
+{
+  "id": "teachers",
+  "name": "وكيل شؤون المعلمين",
+  "role": "Teacher Affairs",
+  "section": "شؤون المعلمين",
+  "task_kind": "teachers.forms",
+  "schedule_cron": null,
+  "can": [
+    "faq.answer",
+    "report.generate",
+    "task.create",
+    "teachers.forms"
+  ],
+  "cannot": [
+    "staff.data.edit",
+    "data.delete"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

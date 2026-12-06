@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم منظومة إدارة العياط التعليمية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b2a9e">
+<style>
+  :root{
+    --purple:#5b2a9e; --purple-d:#3f1c72; --orange:#f08a24; --ink:#1d1b26; --muted:#6b6880;
+    --bg:#f5f4f9; --card:#fff; --line:#e5e2ef; --ok:#137a4b; --warn:#a35a00; --bad:#a51d2d;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.7}
+  header{background:linear-gradient(135deg,var(--purple),var(--purple-d));color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  header h1{font-size:19px;margin:0;font-weight:700}
+  header .sub{font-size:13px;opacity:.85}
+  main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px}
+  section h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  section h2 .pill{font-size:12px;font-weight:400;background:#efeaf9;color:var(--purple);padding:2px 9px;border-radius:999px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+  .kpi{background:#fbfaff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .kpi b{display:block;font-size:23px;line-height:1.2}
+  .kpi span{font-size:13px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  button{font-family:inherit;font-size:14px;border-radius:9px;border:1px solid var(--line);background:#fff;padding:5px 11px;cursor:pointer;color:var(--ink)}
+  button:hover{border-color:var(--purple);color:var(--purple)}
+  button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+  button.primary:hover{background:var(--purple-d);color:#fff}
+  button.danger{background:#fff;border-color:#e6b3ba;color:var(--bad)}
+  button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input,textarea,select{font-family:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);width:100%}
+  textarea{min-height:64px;resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row > *{flex:0 0 auto}
+  .row .grow{flex:1 1 260px}
+  .tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  .t-ok{background:#e8f7ef;color:var(--ok);border-color:#bfe6d1}
+  .t-warn{background:#fdf3e3;color:var(--warn);border-color:#f0d8ae}
+  .t-bad{background:#fdecee;color:var(--bad);border-color:#f3c3c9}
+  .t-mute{background:#f1f0f6;color:var(--muted)}
+  .muted{color:var(--muted);font-size:13px}
+  .empty{color:var(--muted);font-size:14px;padding:8px 0}
+  .banner{display:none;padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:14px}
+  .banner.show{display:block}
+  .banner.err{background:#fdecee;color:var(--bad);border:1px solid #f3c3c9}
+  .banner.good{background:#e8f7ef;color:var(--ok);border:1px solid #bfe6d1}
+  .stop{background:#fdecee;border-color:#f3c3c9}
+  .stop.on{background:var(--bad);color:#fff}
+  details summary{cursor:pointer;color:var(--purple);font-size:14px}
+  pre{background:#1d1b26;color:#e9e6f5;padding:10px;border-radius:10px;overflow:auto;font-size:12px;direction:ltr;text-align:left;max-height:320px}
+  .login{max-width:460px;margin:60px auto}
+  .login p{font-size:14px;color:var(--muted)}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  /* الجداول تتحرك أفقيًا داخل حدودها على الهاتف بدل ما تكسر الصفحة */
+  @media(max-width:760px){
+    th,td{padding:6px 5px;font-size:13px}
+    header h1{font-size:16px}
+    section{padding:12px 10px}
+    table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+    thead,tbody{display:table;width:100%}
+    .row .grow{flex:1 1 100%}
+    main{padding:12px 8px 60px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>لوحة تحكم منظومة إدارة العياط التعليمية</h1>
+    <div class="sub">١٤ وكيلًا · ذكاء Gemini · حوكمة وموافقات بشرية · نسخ احتياطي مُتحقَّق</div>
+  </div>
+  <div class="row">
+    <button id="btn-refresh" class="primary">تحديث البيانات</button>
+    <button id="btn-stop" class="danger">إيقاف طارئ لكل الأتمتة</button>
+  </div>
+</header>
+
+<main>
+  <div id="login" class="login" hidden>
+    <section>
+      <h2>دخول لوحة التحكم</h2>
+      <p>الصق توكن الإدارة. التوكن يُنشأ على السيرفر ويُحفظ في <code>data/admin-token.txt</code> أو في متغير البيئة <code>ADMIN_TOKEN</code>.</p>
+      <div class="row"><input id="token" class="grow" type="password" placeholder="توكن الإدارة" autocomplete="off"><button class="primary" id="btn-login">دخول</button></div>
+    </section>
+  </div>
+
+  <div id="app" hidden>
+    <div id="banner" class="banner"></div>
+
+    <section>
+      <h2>حالة المنظومة <span class="pill" id="health"></span></h2>
+      <div class="grid" id="kpis"></div>
+      <div class="row" style="margin-top:10px">
+        <span id="stop-state" class="tag t-mute">الأتمتة تعمل</span>
+        <button id="btn-stop-toggle" class="danger">تبديل الإيقاف الطارئ</button>
+        <span class="muted" id="ai-state"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>إسناد مهمة جديدة <span class="pill">منسّق الوكلاء</span></h2>
+      <div class="row">
+        <textarea id="request" class="grow" placeholder="اكتب الطلب بالعربي، مثال: راجع روابط الموقع واكتب تقرير بالأعطال"></textarea>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="row" style="gap:6px"><input type="checkbox" id="run-now" checked style="width:auto"> نفّذها فورًا</label>
+        <button class="primary" id="btn-dispatch">إسناد وتنفيذ</button>
+        <button id="btn-queue">تشغيل قائمة الانتظار</button>
+      </div>
+      <div class="muted" id="dispatch-out" style="margin-top:8px"></div>
+    </section>
+
+    <section>
+      <h2>الوكلاء <span class="pill" id="agents-count"></span></h2>
+      <table><thead><tr><th>الوكيل</th><th>القسم</th><th>نوع المهمة</th><th>مفتوح</th><th>تم</th><th>فشل</th><th>الحالة</th><th></th></tr></thead>
+      <tbody id="agents-body"></tbody></table>
+    </section>
+
+    <section>
+      <h2>المهام <span class="pill">آخر ٢٠</span></h2>
+      <table><thead><tr><th>العنوان</th><th>الوكيل</th><th>النوع</th><th>الحالة</th><th>المحاولات</th><th>النتيجة</th><th></th></tr></thead>
+      <tbody id="tasks-body"></tbody></table>
+    </section>
+
+    <section>
+      <h2>موافقات بشرية مطلوبة <span class="pill" id="approvals-count"></span></h2>
+      <table><thead><tr><th>القرار المطلوب</th><th>الإجراء</th><th>طالب الموافقة</th><th>الحالة</th><th></th></tr></thead>
+      <tbody id="approvals-body"></tbody></table>
+    </section>
+
+    <section>
+      <h2>استهلاك الذكاء الاصطناعي <span class="pill">Gemini</span></h2>
+      <div class="grid" id="ai-kpis"></div>
+      <div class="muted" id="ai-note" style="margin-top:8px"></div>
+    </section>
+
+    <section>
+      <h2>النسخ الاحتياطي والاستعادة</h2>
+      <div class="row">
+        <button class="primary" id="btn-backup">إنشاء نسخة الآن</button>
+        <button id="btn-verify">اختبار استعادة آخر نسخة</button>
+        <span class="muted" id="backup-out"></span>
+      </div>
+      <table style="margin-top:10px"><thead><tr><th>الملف</th><th>الحجم</th><th>الوقت</th><th>البصمة</th></tr></thead><tbody id="backups-body"></tbody></table>
+    </section>
+
+    <section>
+      <h2>سجل العمليات <span class="pill" id="audit-integrity"></span></h2>
+      <table><thead><tr><th>الوقت</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="audit-body"></tbody></table>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let TOKEN = localStorage.getItem("elayat_admin_token") || "";
+
+const STATUS_TAG = {
+  done: ["تم", "t-ok"], pending: ["منتظر", "t-mute"], running: ["جاري", "t-warn"],
+  retrying: ["إعادة محاولة", "t-warn"], failed: ["فشل", "t-bad"],
+  awaiting_approval: ["ينتظر موافقة", "t-warn"], rejected: ["مرفوض", "t-bad"],
+};
+const tag = (s) => { const [t, c] = STATUS_TAG[s] || [s || "—", "t-mute"]; return `<span class="tag ${c}">${t}</span>`; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (d) => d ? new Date(d).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }) : "—";
+
+function banner(msg, kind = "err") {
+  const b = $("banner");
+  b.className = "banner show " + kind;
+  b.textContent = msg;
+  clearTimeout(banner._t);
+  banner._t = setTimeout(() => { b.className = "banner"; }, 6000);
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { "content-type": "application/json", "x-admin-token": TOKEN, ...(opts.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `فشل الطلب (${res.status})`);
+  return data;
+}
+
+async function load() {
+  try {
+    const s = await api("/api/status");
+    $("login").hidden = true;
+    $("app").hidden = false;
+    render(s);
+  } catch (e) {
+    if (String(e.message).includes("توكن")) { $("login").hidden = false; $("app").hidden = true; }
+    else banner(e.message);
+  }
+}
+
+function render(s) {
+  $("health").textContent = "السيرفر شغال من " + fmt(s.server.started_at);
+  const pending = s.tasks.byStatus?.pending || 0;
+  const kpis = [
+    [s.tasks.total, "إجمالي المهام"],
+    [s.tasks.byStatus?.done || 0, "مهام مكتملة"],
+    [s.tasks.byStatus?.failed || 0, "مهام فاشلة"],
+    [s.approvals.pending, "تنتظر موافقة بشرية"],
+    [s.agents.filter((a) => a.enabled).length + "/" + s.agents.length, "وكلاء يعملون"],
+    [s.videos.total, "فيديوهات في المكتبة"],
+    [s.videos.offline_ready, "متاحة دون إنترنت"],
+    [s.backups.length, "نسخ احتياطية"],
+  ];
+  $("kpis").innerHTML = kpis.map(([v, k]) => `<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+
+  const stop = s.emergency_stop.enabled;
+  $("stop-state").className = "tag " + (stop ? "t-bad" : "t-ok");
+  $("stop-state").textContent = stop ? `الأتمتة متوقفة (${s.emergency_stop.by || "—"} · ${fmt(s.emergency_stop.at)})` : "الأتمتة تعمل";
+  $("btn-stop").textContent = stop ? "تشغيل الأتمتة من جديد" : "إيقاف طارئ لكل الأتمتة";
+
+  const ai = s.ai;
+  $("ai-state").textContent = `Gemini: ${ai.configured?.gemini?.configured ? "مضبوط" : "غير مضبوط"} · استدعاءات اليوم: ${ai.totalCalls} · فشل: ${ai.failedToday}`;
+
+  $("agents-count").textContent = s.agents.length + " وكيل";
+  $("agents-body").innerHTML = s.agents.map((a) => `
+    <tr>
+      <td><b>${esc(a.name)}</b><div class="muted">${esc(a.id)}</div></td>
+      <td>${esc(a.section)}</td>
+      <td class="muted">${esc(a.kind || "")}</td>
+      <td>${a.open}</td><td>${a.done}</td><td>${a.failed}</td>
+      <td>${a.enabled ? '<span class="tag t-ok">يعمل</span>' : '<span class="tag t-mute">موقوف</span>'}</td>
+      <td><button data-agent="${esc(a.id)}" data-enable="${a.enabled ? "false" : "true"}" class="${a.enabled ? "danger" : "ok"}">${a.enabled ? "إيقاف" : "تشغيل"}</button></td>
+    </tr>`).join("");
+
+  const aiK = [
+    [ai.totalCalls, "استدعاءات اليوم"],
+    [ai.failedToday, "استدعاءات فاشلة"],
+    [ai.totalUsd, "قيمة تقديرية (دولار)"],
+    [ai.caps?.maxCallsPerDay ?? "—", "سقف الطلبات اليومي"],
+    [Object.entries(ai.byProvider || {}).map(([k, v]) => `${k}: ${v.calls}`).join(" · ") || "—", "حسب المزود"],
+    [Object.entries(ai.breakers || {}).filter(([, v]) => v.open).length, "قواطع مفتوحة"],
+  ];
+  $("ai-kpis").innerHTML = aiK.map(([v, k]) => `<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+  $("ai-note").textContent = ai.caps?.billingMode === "free-tier"
+    ? "المفتاح على الطبقة المجانية: الفاتورة صفر. الضوابط المُلزمة: سقف عدد الطلبات، ومعدل الطلبات في الدقيقة، وقاطع الدائرة عند الأعطال المتكررة."
+    : "";
+
+  loadTasks();
+  loadApprovals();
+  loadAudit();
+  loadBackups();
+}
+
+async function loadTasks() {
+  const { tasks } = await api("/api/tasks");
+  const rows = tasks.slice(0, 20);
+  $("tasks-body").innerHTML = rows.length ? rows.map((t) => `
+    <tr>
+      <td>${esc(t.title)}<div class="muted">${fmt(t.created_at)}</div></td>
+      <td>${esc(t.agent_id)}</td>
+      <td class="muted">${esc(t.kind)}</td>
+      <td>${tag(t.status)}</td>
+      <td>${t.attempts || 0}</td>
+      <td class="muted">${esc((t.result || t.error || "").slice(0, 110))}</td>
+      <td>${["pending", "retrying", "failed"].includes(t.status) ? `<button data-run="${esc(t.id)}">تشغيل</button>` : ""}</td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">لا مهام بعد</td></tr>`;
+}
+
+async function loadApprovals() {
+  const { approvals } = await api("/api/approvals?status=pending");
+  $("approvals-count").textContent = approvals.length + " منتظرة";
+  $("approvals-body").innerHTML = approvals.length ? approvals.map((a) => `
+    <tr>
+      <td>${esc(a.title)}<div class="muted">${esc((a.detail || "").slice(0, 140))}</div></td>
+      <td class="muted">${esc(a.action)}</td>
+      <td>${esc(a.requested_by)}</td>
+      <td>${tag(a.status)}</td>
+      <td class="row">
+        <button class="ok" data-approve="${esc(a.id)}" data-decision="approved">اعتماد</button>
+        <button class="danger" data-approve="${esc(a.id)}" data-decision="rejected">رفض</button>
+      </td>
+    </tr>`).join("") : `<tr><td colspan="5" class="empty">لا موافقات معلّقة</td></tr>`;
+}
+
+async function loadAudit() {
+  const { entries, integrity } = await api("/api/audit?limit=25");
+  $("audit-integrity").textContent = integrity.ok ? `السلسلة سليمة (${integrity.entries} قيد)` : "تحذير: السلسلة مكسورة";
+  $("audit-body").innerHTML = entries.slice().reverse().map((r) => `
+    <tr><td class="muted">${fmt(r.ts)}</td><td>${esc(r.event)}</td><td class="muted">${esc(Object.entries(r).filter(([k]) => !["ts", "event", "hash", "prev"].includes(k)).map(([k, v]) => `${k}=${v}`).join(" · ").slice(0, 150))}</td></tr>`).join("")
+    || `<tr><td colspan="3" class="empty">لا سجلات بعد</td></tr>`;
+}
+
+async function loadBackups() {
+  const { backups } = await api("/api/backups");
+  $("backups-body").innerHTML = backups.length ? backups.map((b) => `
+    <tr><td class="muted">${esc(b.name)}</td><td>${(b.bytes / 1024).toFixed(1)} ك.ب</td><td>${fmt(b.at)}</td>
+    <td>${b.checksum_ok === true ? '<span class="tag t-ok">مطابقة</span>' : b.checksum_ok === false ? '<span class="tag t-bad">تالفة</span>' : "—"}</td></tr>`).join("")
+    : `<tr><td colspan="4" class="empty">لا نسخ بعد</td></tr>`;
+}
+
+// --- أحداث الأزرار: كل زر ينفّذ عملًا حقيقيًا على المحرك ---
+$("btn-login").onclick = () => { TOKEN = $("token").value.trim(); localStorage.setItem("elayat_admin_token", TOKEN); load(); };
+$("btn-refresh").onclick = () => load().then(() => banner("تم تحديث البيانات", "good")).catch((e) => banner(e.message));
+
+$("btn-stop-toggle").onclick = async () => {
+  const cur = $("stop-state").textContent.includes("متوقفة");
+  if (!confirm(cur ? "تشغيل كل الأتمتة من جديد؟" : "إيقاف كل الأتمتة الآن؟")) return;
+  await api("/api/emergency", { method: "POST", body: JSON.stringify({ enabled: !cur, by: "أمين" }) });
+  banner(cur ? "تم تشغيل الأتمتة" : "تم تفعيل الإيقاف الطارئ", "good");
+  load();
+};
+$("btn-stop").onclick = () => $("btn-stop-toggle").click();
+
+$("btn-dispatch").onclick = async () => {
+  const request = $("request").value.trim();
+  if (request.length < 3) return banner("اكتب الطلب الأول");
+  $("btn-dispatch").disabled = true;
+  try {
+    const out = await api("/api/dispatch", { method: "POST", body: JSON.stringify({ request, by: "أمين", run: $("run-now").checked }) });
+    $("dispatch-out").textContent = `الخطة: ${out.plan.source === "model" ? "من الموديل" : "احتياطي محلي"} · ${out.tasks.length} مهمة · ${out.tasks.map((t) => t.agent_id).join(", ")}`;
+    banner("تم إسناد المهام", "good");
+    load();
+  } catch (e) { banner(e.message); } finally { $("btn-dispatch").disabled = false; }
+};
+$("btn-queue").onclick = async () => {
+  try { const out = await api("/api/queue/run", { method: "POST", body: JSON.stringify({ limit: 5 }) });
+    banner(`شُغّلت ${out.results.length} مهمة`, "good"); load(); } catch (e) { banner(e.message); }
+};
+$("btn-backup").onclick = async () => {
+  try { const out = await api("/api/backup", { method: "POST" });
+    $("backup-out").textContent = `نسخة جديدة: ${out.docs} مستند · ${(out.bytes / 1024).toFixed(1)} ك.ب`;
+    banner("تم إنشاء النسخة الاحتياطية", "good"); loadBackups(); } catch (e) { banner(e.message); }
+};
+$("btn-verify").onclick = async () => {
+  try { const out = await api("/api/restore-verify", { method: "POST", body: "{}" });
+    $("backup-out").textContent = `الاستعادة: ${out.compared}/${out.docs} مستند مطابق`;
+    banner(out.ok ? "الاستعادة نجحت وطابقت الأصل" : "الاستعادة فيها مشاكل: " + (out.problems || []).join(" | "), out.ok ? "good" : "err");
+    loadBackups(); } catch (e) { banner(e.message); }
+};
+
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("button");
+  if (!t) return;
+  try {
+    if (t.dataset.agent) {
+      await api(`/api/agents/${t.dataset.agent}/state`, { method: "POST", body: JSON.stringify({ enabled: t.dataset.enable === "true", by: "أمين" }) });
+      banner("تم تحديث حالة الوكيل", "good"); load();
+    } else if (t.dataset.run) {
+      await api(`/api/tasks/${t.dataset.run}/run`, { method: "POST" });
+      banner("تم تشغيل المهمة", "good"); load();
+    } else if (t.dataset.approve) {
+      const note = t.dataset.decision === "rejected" ? (prompt("سبب الرفض؟") || "") : "";
+      const out = await api(`/api/approvals/${t.dataset.approve}`, { method: "POST", body: JSON.stringify({ decision: t.dataset.decision, by: "أمين", note }) });
+      banner(out.executed ? "تم الاعتماد والتنفيذ" : "تم الرفض ولم يُنفَّذ شيء", "good");
+      load();
+    }
+  } catch (e) { banner(e.message); }
+});
+
+load();
+setInterval(() => { if (!$("app").hidden) load().catch(() => {}); }, 30000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

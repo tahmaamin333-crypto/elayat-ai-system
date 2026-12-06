@@ -1,0 +1,23 @@
+{
+  "id": "schools",
+  "name": "وكيل المدارس",
+  "role": "Schools Agent",
+  "section": "دليل المدارس",
+  "task_kind": "schools.data-check",
+  "schedule_cron": "0 8 * * 0",
+  "can": [
+    "schools.read",
+    "schools.validate",
+    "schools.edit",
+    "report.generate",
+    "schools.data-check"
+  ],
+  "cannot": [
+    "data.delete",
+    "permissions.change"
+  ],
+  "enabled": true,
+  "human_approval_required_for": [
+    "schools.edit"
+  ]
+}

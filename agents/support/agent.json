@@ -1,0 +1,20 @@
+{
+  "id": "support",
+  "name": "وكيل خدمة الجمهور",
+  "role": "Customer Support",
+  "section": "الأسئلة والاستفسارات",
+  "task_kind": "support.answer",
+  "schedule_cron": null,
+  "can": [
+    "faq.answer",
+    "ticket.classify",
+    "task.create",
+    "support.answer"
+  ],
+  "cannot": [
+    "tickets.answer.official",
+    "data.delete"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

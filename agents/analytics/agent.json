@@ -1,0 +1,19 @@
+{
+  "id": "analytics",
+  "name": "وكيل الأداء والتحليلات",
+  "role": "Analytics Agent",
+  "section": "التقارير والإحصائيات",
+  "task_kind": "analytics.summary",
+  "schedule_cron": "0 20 * * *",
+  "can": [
+    "analytics.read",
+    "report.generate",
+    "analytics.summary"
+  ],
+  "cannot": [
+    "analytics.personal",
+    "data.delete"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "website",
+  "name": "وكيل إدارة الموقع",
+  "role": "Website Manager",
+  "section": "الموقع",
+  "task_kind": "seo.meta",
+  "schedule_cron": "0 */6 * * *",
+  "can": [
+    "site.inspect",
+    "link.check",
+    "task.create",
+    "report.generate",
+    "seo.meta"
+  ],
+  "cannot": [
+    "content.publish",
+    "production.deploy"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

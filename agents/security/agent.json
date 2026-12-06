@@ -1,0 +1,22 @@
+{
+  "id": "security",
+  "name": "وكيل الأمن السيبراني",
+  "role": "Security Agent",
+  "section": "الأمن والحوكمة",
+  "task_kind": "security.triage",
+  "schedule_cron": "0 3 * * *",
+  "can": [
+    "security.scan",
+    "audit.read",
+    "report.generate",
+    "alert.raise",
+    "security.triage"
+  ],
+  "cannot": [
+    "site.disable",
+    "permissions.change",
+    "data.delete"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

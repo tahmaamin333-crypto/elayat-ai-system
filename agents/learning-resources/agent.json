@@ -1,0 +1,22 @@
+{
+  "id": "learning-resources",
+  "name": "وكيل المواد التعليمية",
+  "role": "Learning Resources",
+  "section": "المذكرات والملخصات",
+  "task_kind": "resources.classify",
+  "schedule_cron": "0 10 * * *",
+  "can": [
+    "resources.read",
+    "link.check",
+    "resources.classify",
+    "resources.publish"
+  ],
+  "cannot": [
+    "data.delete",
+    "permissions.change"
+  ],
+  "enabled": true,
+  "human_approval_required_for": [
+    "resources.publish"
+  ]
+}

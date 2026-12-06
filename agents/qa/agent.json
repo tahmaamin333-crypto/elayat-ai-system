@@ -1,0 +1,19 @@
+{
+  "id": "qa",
+  "name": "وكيل الجودة",
+  "role": "QA Agent",
+  "section": "الجودة",
+  "task_kind": "qa.plan",
+  "schedule_cron": "0 5 * * *",
+  "can": [
+    "tests.run",
+    "link.check",
+    "report.generate",
+    "qa.plan"
+  ],
+  "cannot": [
+    "production.deploy"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

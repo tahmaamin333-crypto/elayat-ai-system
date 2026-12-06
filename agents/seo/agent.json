@@ -1,0 +1,18 @@
+{
+  "id": "seo",
+  "name": "وكيل SEO والوصول الرقمي",
+  "role": "SEO & Accessibility",
+  "section": "الموقع",
+  "task_kind": "seo.meta",
+  "schedule_cron": "0 6 * * 1",
+  "can": [
+    "seo.audit",
+    "report.generate",
+    "seo.meta"
+  ],
+  "cannot": [
+    "content.publish"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

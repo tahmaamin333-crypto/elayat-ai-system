@@ -1,0 +1,21 @@
+{
+  "id": "students",
+  "name": "وكيل شؤون الطلاب",
+  "role": "Student Affairs",
+  "section": "شؤون الطلاب",
+  "task_kind": "students.faq",
+  "schedule_cron": null,
+  "can": [
+    "faq.answer",
+    "report.generate",
+    "task.create",
+    "students.faq"
+  ],
+  "cannot": [
+    "student.data.edit",
+    "results.publish",
+    "data.delete"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

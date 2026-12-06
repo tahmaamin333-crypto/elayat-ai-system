@@ -1,0 +1,15 @@
+{
+  "name": "مكتبة إدارة العياط التعليمية",
+  "short_name": "مكتبة العياط",
+  "description": "مكتبة فيديوهات تعليمية مع حفظ الفيديوهات المصرّح بها للمشاهدة دون إنترنت",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./videos.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4f9",
+  "theme_color": "#5b2a9e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

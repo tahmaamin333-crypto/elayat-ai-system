@@ -1,0 +1,22 @@
+import { chromium } from "playwright-core";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+const env = { ...process.env, PORT: "8792", ADMIN_TOKEN: "t", STORE_DIR: fs.mkdtempSync("/tmp/s-"), BACKUP_DIR: fs.mkdtempSync("/tmp/b-") };
+const srv = spawn("node", ["src/server.mjs"], { cwd: process.cwd(), env, stdio: "inherit" });
+await new Promise((r) => setTimeout(r, 1500));
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const p = await b.newPage();
+p.on("console", (m) => console.log("CONSOLE", m.type(), m.text()));
+p.on("pageerror", (e) => console.log("PAGEERROR", e.message));
+p.on("requestfailed", (r) => console.log("REQFAIL", r.url(), r.failure()?.errorText));
+await p.goto("http://127.0.0.1:8792/videos.html", { waitUntil: "load" });
+await p.waitForTimeout(4000);
+console.log("LIST:", (await p.textContent("#list")).slice(0, 200));
+const sw = await p.evaluate(async () => {
+  const regs = await navigator.serviceWorker.getRegistrations();
+  return regs.map((r) => ({ scope: r.scope, active: r.active?.state, installing: r.installing?.state, waiting: r.waiting?.state }));
+});
+console.log("SW:", JSON.stringify(sw));
+const swErr = await p.evaluate(() => navigator.serviceWorker.register("sw.js").then(() => "registered").catch((e) => "ERR " + e.message));
+console.log("REG:", swErr);
+await b.close(); srv.kill();

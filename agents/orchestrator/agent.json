@@ -1,0 +1,22 @@
+{
+  "id": "orchestrator",
+  "name": "منسق الوكلاء",
+  "role": "AI Orchestrator",
+  "section": "الإدارة العليا",
+  "task_kind": "orchestrator.plan",
+  "schedule_cron": null,
+  "can": [
+    "task.create",
+    "task.assign",
+    "task.retry",
+    "handoff.write",
+    "orchestrator.plan"
+  ],
+  "cannot": [
+    "content.publish",
+    "data.delete",
+    "permissions.change"
+  ],
+  "enabled": true,
+  "human_approval_required_for": []
+}

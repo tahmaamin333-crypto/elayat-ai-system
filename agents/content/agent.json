@@ -1,0 +1,22 @@
+{
+  "id": "content",
+  "name": "وكيل الأخبار والمحتوى",
+  "role": "Content Manager",
+  "section": "الأخبار والإعلانات",
+  "task_kind": "content.draft",
+  "schedule_cron": "0 9 * * *",
+  "can": [
+    "content.draft",
+    "content.review",
+    "content.publish",
+    "task.create"
+  ],
+  "cannot": [
+    "data.delete",
+    "permissions.change"
+  ],
+  "enabled": true,
+  "human_approval_required_for": [
+    "content.publish"
+  ]
+}

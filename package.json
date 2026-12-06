@@ -1,0 +1,20 @@
+{
+  "name": "elayat-ai-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "منظومة الإدارة الذكية لموقع إدارة العياط التعليمية: وكلاء ذكاء اصطناعي، حوكمة وموافقات بشرية، مكتبة فيديو تعمل دون إنترنت",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "node src/server.mjs",
+    "daily": "node automation/jobs/daily.mjs",
+    "link-check": "node automation/jobs/link-check.mjs",
+    "backup": "node automation/jobs/backup.mjs",
+    "backup:verify": "node scripts/backup.mjs verify",
+    "agents:scaffold": "node scripts/scaffold-agents.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "gemini:check": "node ai/check-models.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "playwright-core": "^1.65.2" }
+}

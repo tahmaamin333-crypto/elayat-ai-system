@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الفيديوهات — إدارة العياط التعليمية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b2a9e">
+<style>
+  :root{--purple:#5b2a9e;--purple-d:#3f1c72;--orange:#f08a24;--ink:#1d1b26;--muted:#6b6880;--bg:#f5f4f9;--card:#fff;--line:#e5e2ef;--ok:#137a4b;--warn:#a35a00;--bad:#a51d2d;--r:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.7}
+  header{background:linear-gradient(135deg,var(--purple),var(--purple-d));color:#fff;padding:14px 16px}
+  header h1{margin:0;font-size:19px}
+  header .sub{font-size:13px;opacity:.85}
+  main{max-width:1060px;margin:0 auto;padding:16px 12px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  input,select,button{font-family:inherit;font-size:15px}
+  input,select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input[type=search]{flex:1 1 220px}
+  button{border-radius:10px;border:1px solid var(--line);background:#fff;padding:7px 12px;cursor:pointer;color:var(--ink)}
+  button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+  button.primary:hover{background:var(--purple-d)}
+  button.danger{color:var(--bad);border-color:#f3c3c9}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:none}
+  .item h3{margin:0 0 4px;font-size:16px}
+  .meta{color:var(--muted);font-size:13px}
+  .tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;display:inline-block}
+  .t-off{background:#e8f7ef;color:var(--ok);border-color:#bfe6d1}
+  .t-on{background:#fdf3e3;color:var(--warn);border-color:#f0d8ae}
+  .actions{display:flex;flex-direction:column;gap:6px;min-width:170px}
+  .player{position:sticky;top:0;background:#000;border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+  video{width:100%;max-height:56vh;display:block;background:#000}
+  .player .bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px;background:#1d1b26;color:#fff;font-size:13px;align-items:center}
+  .player .bar a{color:#ffd8a8}
+  iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+  .muted{color:var(--muted);font-size:13px}
+  .notice{background:#fdf3e3;border:1px solid #f0d8ae;color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+  .progress{height:6px;background:#efeaf9;border-radius:99px;overflow:hidden;margin-top:6px}
+  .progress > div{height:100%;width:0;background:var(--purple);transition:width .2s}
+  .offline{background:#e8f7ef;border:1px solid #bfe6d1;color:var(--ok);border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:12px;display:none}
+  .offline.show{display:block}
+  .saved{font-size:13px;color:var(--ok)}
+  .empty{color:var(--muted);padding:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>مكتبة الفيديوهات التعليمية</h1>
+  <div class="sub">إدارة العياط التعليمية — حفظ الفيديوهات المصرّح بها للمشاهدة دون إنترنت</div>
+</header>
+<main>
+  <div id="offline-banner" class="offline">وضع دون اتصال: تشغيل الفيديوهات المحفوظة يعمل، والبقية تحتاج إنترنت.</div>
+
+  <div class="card">
+    <div class="filters">
+      <input type="search" id="q" placeholder="ابحث باسم الدرس أو المدرس أو المادة">
+      <select id="grade"><option value="">كل الصفوف</option></select>
+      <select id="subject"><option value="">كل المواد</option></select>
+      <select id="scope">
+        <option value="all">كل الفيديوهات</option>
+        <option value="saved">المحفوظات دون إنترنت</option>
+        <option value="offline">متاح دون إنترنت (غير محفوظ)</option>
+        <option value="resume">أكمل المشاهدة</option>
+      </select>
+      <button id="btn-storage">المساحة المستخدمة</button>
+    </div>
+    <div class="muted" id="storage-line"></div>
+  </div>
+
+  <div id="player-slot"></div>
+  <div class="notice">
+    الفيديوهات المملوكة للإدارة أو المرخّصة بالتنزيل يمكن حفظها على جهازك. فيديوهات YouTube تُشغَّل من مشغل YouTube الرسمي، وتُحفظ بياناتها وموضع المشاهدة فقط — لا يُنزَّل ملف الفيديو.
+  </div>
+  <div class="card" id="list"><div class="empty">جاري تحميل المكتبة…</div></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SAVEABLE = new Set(["owned", "permitted", "licensed"]);
+const PROGRESS_KEY = "elayat_video_progress_v1";
+const VIDEO_CACHE = "elayat-videos-v1";
+let ITEMS = [];
+let CACHED = new Set();
+
+const loadProgress = () => { try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); } catch { return {}; } };
+const saveProgress = (p) => localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+const fmtBytes = (b) => b > 1024 * 1024 ? (b / 1024 / 1024).toFixed(1) + " م.ب" : Math.max(1, Math.round(b / 1024)) + " ك.ب";
+
+function swReady() {
+  return new Promise((resolve) => {
+    if (!("serviceWorker" in navigator)) return resolve(null);
+    navigator.serviceWorker.ready.then((reg) => resolve(reg.active || reg.waiting || reg.installing)).catch(() => resolve(null));
+  });
+}
+
+function askSW(message) {
+  return new Promise(async (resolve, reject) => {
+    const worker = await swReady();
+    if (!worker) return reject(new Error("المتصفح لا يدعم التخزين دون اتصال (Service Worker)"));
+    const id = Math.random().toString(36).slice(2);
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => reject(new Error("انتهت مهلة التخزين")), 120000);
+    channel.port1.onmessage = (ev) => {
+      const d = ev.data || {};
+      if (d.type === "sw-reply" && d.id === id) { clearTimeout(timer); resolve(d); }
+    };
+    worker.postMessage({ ...message, id }, [channel.port2]);
+  });
+}
+
+// قائمة الفيديوهات المحفوظة تُقرأ مباشرة من Cache API (بدون الاعتماد على رسائل الـService Worker)
+async function refreshCached() {
+  try {
+    if (!("caches" in window)) { CACHED = new Set(); return; }
+    const cache = await caches.open(VIDEO_CACHE);
+    const keys = await cache.keys();
+    CACHED = new Set(keys.map((k) => k.url.split("/").pop()));
+  } catch { CACHED = new Set(); }
+}
+
+function itemUrl(it) { return new URL(it.src, location.href).href; }
+function isSaved(it) { return CACHED.has(itemUrl(it).split("/").pop()); }
+
+function render() {
+  const q = $("q").value.trim();
+  const g = $("grade").value, s = $("subject").value, scope = $("scope").value;
+  const prog = loadProgress();
+  let rows = ITEMS.filter((it) => {
+    if (g && it.grade !== g) return false;
+    if (s && it.subject !== s) return false;
+    if (q && !`${it.title} ${it.teacher} ${it.subject} ${it.grade}`.includes(q)) return false;
+    if (scope === "saved" && !isSaved(it)) return false;
+    if (scope === "offline" && !(SAVEABLE.has(it.rights) && it.offline)) return false;
+    if (scope === "resume" && !(prog[it.id]?.t > 5)) return false;
+    return true;
+  });
+  if (scope === "resume") rows.sort((a, b) => (prog[b.id]?.at || "").localeCompare(prog[a.id]?.at || ""));
+  $("list").innerHTML = rows.length ? rows.map(rowHtml).join("") : `<div class="empty">مفيش فيديوهات مطابقة.</div>`;
+  bindRows();
+}
+
+function rowHtml(it) {
+  const prog = loadProgress()[it.id];
+  const canSave = SAVEABLE.has(it.rights) && it.offline && it.source === "local";
+  const saved = canSave && isSaved(it);
+  const badge = canSave
+    ? `<span class="tag t-off">متاح دون إنترنت</span>`
+    : `<span class="tag t-on">يتطلب اتصالًا</span>`;
+  const resume = prog?.t > 5 ? `<div class="meta">أكمل من ${new Date(prog.t * 1000).toISOString().slice(14, 19)}</div>` : "";
+  return `
+  <div class="item" data-id="${esc(it.id)}">
+    <div>
+      <h3>${esc(it.title)}</h3>
+      <div class="meta">${esc(it.subject || "")} · ${esc(it.grade || "")} · ${esc(it.term || "")}${it.teacher ? " · " + esc(it.teacher) : ""}</div>
+      <div style="margin-top:6px">${badge} ${saved ? '<span class="tag t-off">محفوظ على الجهاز</span>' : ""} <span class="tag">${esc(rightsLabel(it.rights))}</span></div>
+      ${resume}
+      <div class="progress" hidden><div></div></div>
+      <div class="meta" style="margin-top:4px">${esc(it.note || "")}</div>
+    </div>
+    <div class="actions">
+      <button class="primary" data-play="${esc(it.id)}">${it.rights === "youtube" ? "تشغيل على YouTube" : "تشغيل"}</button>
+      ${canSave ? (saved
+        ? `<button class="danger" data-delete="${esc(it.id)}">حذف من الجهاز</button>`
+        : `<button data-save="${esc(it.id)}">حفظ للمشاهدة دون إنترنت</button>`) : ""}
+      ${saved ? `<button data-playoffline="${esc(it.id)}">تشغيل دون إنترنت</button>` : ""}
+    </div>
+  </div>`;
+}
+
+const rightsLabel = (r) => ({ owned: "مملوك للإدارة", permitted: "بإذن صريح", licensed: "مرخّص بالتنزيل", youtube: "YouTube — رابط فقط" }[r] || r);
+
+function play(it, offline = false) {
+  if (it.rights === "youtube") {
+    $("player-slot").innerHTML = `<div class="card" style="padding:0;overflow:hidden">
+      <iframe src="https://www.youtube-nocookie.com/embed/${esc(it.video_id)}?rel=0" title="${esc(it.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="player"><div class="bar">يُشغَّل من مشغل YouTube الرسمي — لا يمكن حفظ ملف الفيديو على الجهاز.
+      <a href="${esc(it.watch_url)}" target="_blank" rel="noopener">فتح على YouTube</a></div></div></div>`;
+    return;
+  }
+  const src = itemUrl(it);
+  $("player-slot").innerHTML = `<div class="player">
+    <video id="vid" controls playsinline preload="metadata" src="${esc(src)}"></video>
+    <div class="bar"><span>${offline ? "تشغيل من النسخة المحفوظة على الجهاز" : "تشغيل من الشبكة"}</span><span id="vstatus" class="muted"></span></div>
+  </div>`;
+  const v = $("vid");
+  const prog = loadProgress()[it.id];
+  if (prog?.t > 5) v.currentTime = prog.t;
+  const persist = () => {
+    const p = loadProgress();
+    p[it.id] = { t: Math.floor(v.currentTime), d: Math.floor(v.duration || 0), at: new Date().toISOString() };
+    saveProgress(p);
+    $("vstatus").textContent = `الموضع: ${Math.floor(v.currentTime)} ثانية`;
+  };
+  v.addEventListener("timeupdate", () => { if (Math.floor(v.currentTime) % 5 === 0) persist(); });
+  v.addEventListener("pause", persist);
+  v.addEventListener("ended", persist);
+  v.play().catch(() => {});
+  $("player-slot").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function save(it) {
+  const row = document.querySelector(`[data-id="${it.id}"]`);
+  const bar = row?.querySelector(".progress");
+  const inner = bar?.querySelector("div");
+  if (bar) { bar.hidden = false; }
+  const btn = row?.querySelector("[data-save]");
+  if (btn) { btn.disabled = true; btn.textContent = "جاري الحفظ…"; }
+  try {
+    // تقدّم مرئي: نحمّل الملف عبر fetch مع متابعة التقدم ثم نمرره للـService Worker من الكاش
+    const url = itemUrl(it);
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`التحميل فشل (${res.status})`);
+    const total = Number(res.headers.get("content-length") || 0);
+    const reader = res.body?.getReader();
+    if (reader && inner) {
+      let got = 0;
+      const chunks = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.length;
+        if (total) inner.style.width = Math.min(100, (got / total) * 100) + "%";
+      }
+      const blob = new Blob(chunks, { type: res.headers.get("content-type") || "video/mp4" });
+      const cache = await caches.open(VIDEO_CACHE);
+      await cache.put(url, new Response(blob, { headers: { "content-type": blob.type, "content-length": String(blob.size) } }));
+      if (inner) inner.style.width = "100%";
+    } else {
+      // متصفحات بلا تدفق: نزّل الملف كاملًا ثم نخزّنه
+      const blob = await (await fetch(url, { cache: "no-store" })).blob();
+      const cache = await caches.open(VIDEO_CACHE);
+      await cache.put(url, new Response(blob, { headers: { "content-type": blob.type || "video/mp4", "content-length": String(blob.size) } }));
+    }
+    await refreshCached();
+    render();
+    flash(`تم حفظ "${it.title}" على الجهاز (${fmtBytes(total || 0)})`, "ok");
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "حفظ للمشاهدة دون إنترنت"; }
+    flash("تعذر الحفظ: " + e.message, "bad");
+  }
+}
+
+async function del(it) {
+  try {
+    const cache = await caches.open(VIDEO_CACHE);
+    await cache.delete(itemUrl(it));
+    await refreshCached();
+    render();
+    flash(`تم حذف "${it.title}" من الجهاز وتحرير المساحة`, "ok");
+  } catch (e) { flash("تعذر الحذف: " + e.message, "bad"); }
+}
+
+function flash(msg, kind) {
+  const d = document.createElement("div");
+  d.className = "notice";
+  d.style.background = kind === "bad" ? "#fdecee" : "#e8f7ef";
+  d.style.color = kind === "bad" ? "#a51d2d" : "#137a4b";
+  d.style.borderColor = kind === "bad" ? "#f3c3c9" : "#bfe6d1";
+  d.textContent = msg;
+  document.querySelector("main").prepend(d);
+  setTimeout(() => d.remove(), 6000);
+}
+
+function bindRows() {
+  $("list").querySelectorAll("[data-play]").forEach((b) => b.onclick = () => play(ITEMS.find((i) => i.id === b.dataset.play)));
+  $("list").querySelectorAll("[data-playoffline]").forEach((b) => b.onclick = () => play(ITEMS.find((i) => i.id === b.dataset.playoffline), true));
+  $("list").querySelectorAll("[data-save]").forEach((b) => b.onclick = () => save(ITEMS.find((i) => i.id === b.dataset.save)));
+  $("list").querySelectorAll("[data-delete]").forEach((b) => b.onclick = () => del(ITEMS.find((i) => i.id === b.dataset.delete)));
+}
+
+async function storage() {
+  let used = 0, quota = 0;
+  if (navigator.storage?.estimate) { const e = await navigator.storage.estimate(); used = e.usage || 0; quota = e.quota || 0; }
+  const n = CACHED.size;
+  $("storage-line").textContent = `المحفوظ على الجهاز: ${n} فيديو · المستخدم: ${fmtBytes(used)}${quota ? ` من ${fmtBytes(quota)} متاحة` : ""} · نسخة الواجهة محفوظة للعمل دون اتصال`;
+}
+
+async function init() {
+  const res = await fetch("data/videos.json", { cache: "no-store" });
+  const data = await res.json();
+  ITEMS = data.items || [];
+  const grades = [...new Set(ITEMS.map((i) => i.grade).filter(Boolean))];
+  const subjects = [...new Set(ITEMS.map((i) => i.subject).filter(Boolean))];
+  $("grade").innerHTML += grades.map((g) => `<option>${esc(g)}</option>`).join("");
+  $("subject").innerHTML += subjects.map((s) => `<option>${esc(s)}</option>`).join("");
+  await refreshCached();
+  render();
+  storage();
+  $("offline-banner").classList.toggle("show", !navigator.onLine);
+}
+
+["q", "grade", "subject", "scope"].forEach((id) => $(id).addEventListener("input", render));
+$("btn-storage").onclick = storage;
+window.addEventListener("online", () => { $("offline-banner").classList.remove("show"); refreshCached().then(render); });
+window.addEventListener("offline", () => $("offline-banner").classList.add("show"));
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(init).catch(init);
+} else { init(); }
+</script>
+</body>
+</html>

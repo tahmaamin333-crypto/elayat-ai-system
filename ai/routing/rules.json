@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "provider": "gemini",
+  "note": "قرار أمين (6 ديسمبر 2026): كل الذكاء على Gemini فقط، وDeepSeek مستبعد نهائيًا. التوجيه هنا بين موديلات Gemini حسب نوع المهمة: lite للأعمال الخفيفة والتصنيف، flash للعمل اليومي، pro للمهام الثقيلة. أسماء الموديلات تُتحقق من listModels قبل التشغيل (ai/check-models.mjs).",
+  "models": {
+    "lite":  "gemini-2.5-flash-lite",
+    "flash": "gemini-2.5-flash",
+    "pro":   "gemini-2.5-pro"
+  },
+  "tasks": {
+    "content.draft":      { "chain": ["gemini"], "model": "flash", "maxTokens": 1600, "temperature": 0.4, "review": "content.review" },
+    "content.review":     { "chain": ["gemini"], "model": "flash", "maxTokens": 900,  "temperature": 0.1 },
+    "support.answer":     { "chain": ["gemini"], "model": "flash", "maxTokens": 700,  "temperature": 0.2 },
+    "students.faq":       { "chain": ["gemini"], "model": "flash", "maxTokens": 700,  "temperature": 0.2 },
+    "teachers.forms":     { "chain": ["gemini"], "model": "flash", "maxTokens": 900,  "temperature": 0.2 },
+    "schools.data-check": { "chain": ["gemini"], "model": "lite",  "maxTokens": 900,  "temperature": 0.1 },
+    "resources.classify": { "chain": ["gemini"], "model": "lite",  "maxTokens": 600,  "temperature": 0.1 },
+    "video.index":        { "chain": ["gemini"], "model": "lite",  "maxTokens": 600,  "temperature": 0.1 },
+    "seo.meta":           { "chain": ["gemini"], "model": "flash", "maxTokens": 800,  "temperature": 0.2 },
+    "code.review":        { "chain": ["gemini"], "model": "pro",   "maxTokens": 2000, "temperature": 0.1 },
+    "code.tests":         { "chain": ["gemini"], "model": "pro",   "maxTokens": 2000, "temperature": 0.1 },
+    "security.triage":    { "chain": ["gemini"], "model": "pro",   "maxTokens": 1200, "temperature": 0.0 },
+    "analytics.summary":  { "chain": ["gemini"], "model": "lite",  "maxTokens": 900,  "temperature": 0.2 },
+    "qa.plan":            { "chain": ["gemini"], "model": "flash", "maxTokens": 1200, "temperature": 0.1 },
+    "ceo.report":         { "chain": ["gemini"], "model": "flash", "maxTokens": 1400, "temperature": 0.3 },
+    "orchestrator.plan":  { "chain": ["gemini"], "model": "flash", "maxTokens": 1200, "temperature": 0.2 }
+  },
+  "default": { "chain": ["gemini"], "model": "flash", "maxTokens": 800, "temperature": 0.2 }
+}
