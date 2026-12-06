@@ -50,7 +50,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AGENT_ID: ${{ github.event.inputs.agent_id }}
-          GEMINI_MODEL: gemini-2.5-flash
+          GEMINI_MODEL: gemini-3.5-flash
         run: node automation/jobs/daily.mjs
       - name: حفظ التقارير والسجلات
         run: |
