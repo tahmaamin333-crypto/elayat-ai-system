@@ -1,0 +1,24 @@
+name: فحص روابط الموقع
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: فحص الروابط
+        continue-on-error: true
+        run: node automation/jobs/link-check.mjs
+      - name: حفظ النتيجة
+        run: |
+          git config user.name "link-checker"
+          git config user.email "actions@users.noreply.github.com"
+          git add reports/links-*.json 2>/dev/null || true
+          git diff --staged --quiet || { git commit -m "فحص روابط: $(date -u +%Y-%m-%d)"; git push; }
