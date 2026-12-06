@@ -12,9 +12,11 @@ jobs:
           fetch-depth: 0
       - name: فك الحزمة
         run: |
-          base64 -d payload2.b64 > /tmp/payload.tar.gz
+          F=$(ls *payload2.b64 | head -1)
+          echo "payload: $F"
+          base64 -d "$F" > /tmp/payload.tar.gz
           tar -xzf /tmp/payload.tar.gz -C .
-          rm -f payload2.b64 1-bootstrap.b64
+          rm -f *payload2.b64 *bootstrap.b64
           rm -f .github/workflows/bootstrap.yml
           ls -la | head -30
       - name: دفع الملفات
