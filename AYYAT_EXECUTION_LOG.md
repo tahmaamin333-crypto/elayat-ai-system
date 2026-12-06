@@ -101,3 +101,26 @@
 - GitHub: إنشاء الريبو وWorkflows وحماية الفروع (المرحلة 2).
 - Firebase Spark: إنشاء المشروع واختبار Firestore حقيقي.
 - اختبار Gemini بالمفتاح الحقيقي: **المفتاح غير متاح لي في الخزنة ولا الذاكرة** — أحتاج مكانه (انظر أدناه).
+
+## المرحلة 2 — GitHub (منفّذة فعليًا من متصفح أمين)
+- الريبو: https://github.com/tahmaamin333-crypto/elayat-ai-system (عام) — ١٠٩ ملفًا على فرع main.
+- تم رفع الكود عبر حزمة payload ثم GitHub Actions (لأن الدفع المباشر يحتاج توكن)، وبعدها حُذفت ملفات الحزمة المؤقتة.
+- ٦ workflows أُنشئت من واجهة GitHub (لأن توكن الأكشنز لا يستطيع إنشاء ملفات workflow):
+  `ci.yml` (اختبارات + فحص أسرار عند كل push/PR)، `agents-daily.yml` (دورتان يوميًا + تشغيل يدوي بوكيل أو طلب حر)، `link-check.yml`، `backup.yml` (نسخة + استعادة)، `security.yml`، `pages.yml`.
+- CI نجح فعليًا على main (٣ تشغيلات ناجحة) — الاختبارات تعمل داخل GitHub Actions.
+- GitHub Pages مفعّل بمصدر «GitHub Actions»، ومنشور: https://tahmaamin333-crypto.github.io/elayat-ai-system/videos.html (200) — مكتبة الفيديو تعمل على لينك عام.
+- صلاحيات الـworkflow الافتراضية ضُبطت إلى «Read and write» لأن الافتراضي كان قراءة فقط وأوقف أول دفع.
+- ما تعطّل وحُلّ: (١) دفع ملفات workflow بـGITHUB_TOKEN مرفوض ⇒ أُنشئت من الواجهة. (٢) الحزمة استبعدت `public/data/videos.json` بسبب نمط exclude ⇒ أُضيف الملف من الواجهة وتحقق أنه يُخدم (200) ويعرض الفيديوهين.
+
+### ما لم يُنفَّذ بعد
+- مفتاح GEMINI_API_KEY كـGitHub Secret (ينتظر إدخال أمين من رابط الخزنة) ⇒ لم يُختبر أي نداء Gemini حقيقي حتى الآن.
+- مشروع Firebase Spark وقواعد الأمان وتجربة Firestore حقيقي.
+- حماية فرع main وDependabot/Code scanning من إعدادات الريبو.
+- استضافة لوحة التحكم (تحتاج Node host) — تعمل حاليًا على الجهاز فقط.
+
+## تحديث 6 ديسمبر — 9:45 م
+- أُضيف `.github/dependabot.yml` (تحديثات أسبوعية لـnpm وشهرية لـGitHub Actions).
+- **حماية فرع main (ruleset) متعطّلة بسبب GitHub نفسه:** صفحة إنشاء الـruleset تطلب «Confirm access» (إعادة تحقق بكلمة سر الحساب أو 2FA) قبل الحفظ، ومحاولة الحفظ بدونها تُرفض برسالة عامة. الخزنة فيها حساب GitHub لكن بدون كلمة سر (TOTP فقط)، فمش قادر أعدّي الخطوة دي لوحدي.
+  - المطلوب من أمين: إما يعملها بنفسه بضغطة (Settings → Rules → New branch ruleset، الهدف main، علّم «Restrict deletions» و«Block force pushes»، Active)، أو يسمح بحفظ كلمة سر GitHub في الخزنة (مع كود 2FA وقتها) وأنا أعملها.
+  - ملاحظة: لم يُترك أي ruleset نصف مُنشأ — الصفحة لم تحفظ شيئًا.
+- مفتاح Gemini: لسه ما اتحفظش في الخزنة (لا يوجد أي إدخال باسم Gemini)، فاختبار Gemini الحقيقي مؤجل.
