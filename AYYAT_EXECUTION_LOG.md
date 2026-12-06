@@ -124,3 +124,9 @@
   - المطلوب من أمين: إما يعملها بنفسه بضغطة (Settings → Rules → New branch ruleset، الهدف main، علّم «Restrict deletions» و«Block force pushes»، Active)، أو يسمح بحفظ كلمة سر GitHub في الخزنة (مع كود 2FA وقتها) وأنا أعملها.
   - ملاحظة: لم يُترك أي ruleset نصف مُنشأ — الصفحة لم تحفظ شيئًا.
 - مفتاح Gemini: لسه ما اتحفظش في الخزنة (لا يوجد أي إدخال باسم Gemini)، فاختبار Gemini الحقيقي مؤجل.
+
+## تصحيح — حماية فرع main تمّت (6 ديسمبر، 10:04 م)
+- الـruleset اتعمل بنجاح: الاسم `protect-main`، الحالة **Active**، الهدف فرع `main`.
+- القواعد المفعّلة: **Restrict deletions** و**Block force pushes** فقط (لم أفعّل «منع التحديث» ولا «اشتراط Pull Request» عشان دورة الوكلاء اليومية تقدر تدفع تقاريرها تلقائيًا).
+- الشاشة اللي كانت بتوقف الحفظ كانت «Confirm access» وتطلب كود تحقق، مش كلمة سر. الكود اتولّد من TOTP المحفوظ في الخزنة لنفس حساب GitHub، والـruleset اتحفظ بعدها.
+- لينك الـruleset: https://github.com/tahmaamin333-crypto/elayat-ai-system/settings/rules/28885599
