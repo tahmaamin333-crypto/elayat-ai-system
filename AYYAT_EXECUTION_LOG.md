@@ -130,3 +130,14 @@
 - القواعد المفعّلة: **Restrict deletions** و**Block force pushes** فقط (لم أفعّل «منع التحديث» ولا «اشتراط Pull Request» عشان دورة الوكلاء اليومية تقدر تدفع تقاريرها تلقائيًا).
 - الشاشة اللي كانت بتوقف الحفظ كانت «Confirm access» وتطلب كود تحقق، مش كلمة سر. الكود اتولّد من TOTP المحفوظ في الخزنة لنفس حساب GitHub، والـruleset اتحفظ بعدها.
 - لينك الـruleset: https://github.com/tahmaamin333-crypto/elayat-ai-system/settings/rules/28885599
+
+## تحديث 7 ديسمبر — 2:00 ص: تحقق حقيقي من Gemini وإصلاح أسماء الموديلات
+- المفتاح استُخدم من ملف خاص (0600) من الخزنة لنداء واحد، ثم حُذف الملف. المفتاح لم يُطبع ولم يدخل الريبو.
+- `listModels` رجعت **٦٧ موديلًا** ⇒ المفتاح شغال ومقبول.
+- أول نداء توليد حقيقي على `gemini-2.5-flash-lite` **فشل**: `404 — This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite`.
+- نفس المشكلة مع `gemini-2.5-flash` و`gemini-2.5-pro`. وموديلات pro (`gemini-pro-latest`، `gemini-3.1-pro-preview`) ردّت `429 — You exceeded your current quota` (لا حصة لموديلات pro على الطبقة المجانية).
+- الشغال فعليًا بعد الاختبار: `gemini-3.5-flash` و`gemini-3.5-flash-lite` — نداء حقيقي رجع «جاهز» (9 توكن إدخال / 2 إخراج).
+- التصحيح: `ai/routing/rules.json` (lite=`gemini-3.5-flash-lite`، flash=`gemini-3.5-flash`، pro=`gemini-3.5-flash` مؤقتًا لحد ما تبقى فيه حصة pro)، `ai/providers/gemini.mjs` و`ai/router.mjs` (الافتراضي `gemini-3.5-flash`)، `ai/check-models.mjs` (يعرض الموديلات ويعمل نداء حقيقي على كل موديل مستخدم في rules.json ويفشل لو واحد فشل)، `ai/policies/limits.json` (أسعار تقديرية للموديلات الجديدة)، `agents-daily.yml` (`GEMINI_MODEL=gemini-3.5-flash`).
+- **دورة وكلاء حقيقية** محليًا: `node automation/jobs/daily.mjs` ⇒ ١٠ مهام اتعملت، ٨ اتنفذت، ٨ نداءات ذكاء، **٠ فشل**، التقرير `reports/daily-2026-12-06.md`. المخرجات اتحفظت في `outbox/` كمسودات للمراجعة — **لم يُنشر أي شيء على الموقع**.
+- الاختبارات بعد التعديل: **26/26 ناجحة**.
+- GitHub Secret `GEMINI_API_KEY` اتضاف من متصفح أمين (Settings → Secrets and variables → Actions) وتأكدت رسالة "Repository secret added".

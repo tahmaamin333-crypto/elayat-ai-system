@@ -181,7 +181,7 @@ export class Router {
 export function createRouter({ store, audit, env = process.env } = {}) {
   // Gemini فقط — DeepSeek مستبعد بقرار أمين (6 ديسمبر 2026).
   const providers = {
-    gemini: geminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || "gemini-2.5-flash" }),
+    gemini: geminiProvider({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL || "gemini-3.5-flash" }),
   };
   return new Router({ providers, store, audit });
 }

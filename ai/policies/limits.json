@@ -2,18 +2,52 @@
   "version": 3,
   "billingMode": "free-tier",
   "enforceUsdCap": false,
-  "note": "مفتاح Gemini على الطبقة المجانية: الفاتورة الفعلية صفر. لذلك لا يُقطع التشغيل بسقف دولاري وهمي، لكن يُحسب تقدير القيمة بقائمة الأسعار للتقارير فقط. الضوابط المُلزمة: سقف عدد الطلبات اليومي، ومعدل الطلبات في الدقيقة، وقاطع الدائرة. لو تحول المفتاح لخطة مدفوعة يومًا ما، اضبط enforceUsdCap = true وستُطبَّق سقوف الدولار.",
-  "dailyUsdPerProvider": { "gemini": 0.5 },
+  "note": "مفتاح Gemini على الطبقة المجانية: الفاتورة الفعلية صفر. لذلك لا يُقطع التشغيل بسقف دولاري وهمي، لكن يُحسب تقدير القيمة بقائمة الأسعار للتقارير فقط. الضوابط المُلزمة: سقف عدد الطلبات اليومي، ومعدل الطلبات في الدقيقة، وقاطع الدائرة. لو تحول المفتاح لخطة مدفوعة يومًا ما، اضبط enforceUsdCap = true وستُطبَّق سقوف الدولار. الأسعار تحت تقديرية للتقارير فقط (موديلات 3.5 مسعّرة على أساس فئة 2.5 المقابلة لحد ما تُعلن قائمة أسعار رسمية).",
+  "dailyUsdPerProvider": {
+    "gemini": 0.5
+  },
   "dailyUsdTotal": 0.6,
   "maxCallsPerDay": 300,
   "ratePerMinutePerProvider": 10,
   "maxRetriesPerProvider": 2,
   "retryBackoffMs": 800,
-  "circuitBreaker": { "failures": 3, "windowMs": 300000, "cooldownMs": 300000 },
+  "circuitBreaker": {
+    "failures": 3,
+    "windowMs": 300000,
+    "cooldownMs": 300000
+  },
   "pricingUsdPer1M": {
-    "gemini-2.5-flash-lite": { "input": 0.10, "output": 0.40 },
-    "gemini-2.5-flash": { "input": 0.30, "output": 2.50 },
-    "gemini-2.5-pro": { "input": 1.25, "output": 10.00 },
-    "default": { "input": 0.30, "output": 2.50 }
+    "gemini-3.5-flash-lite": {
+      "input": 0.1,
+      "output": 0.4
+    },
+    "gemini-3.5-flash": {
+      "input": 0.3,
+      "output": 2.5
+    },
+    "gemini-3.5-flash-lite-preview": {
+      "input": 0.1,
+      "output": 0.4
+    },
+    "gemini-2.5-flash-lite": {
+      "input": 0.1,
+      "output": 0.4
+    },
+    "gemini-2.5-flash": {
+      "input": 0.3,
+      "output": 2.5
+    },
+    "gemini-2.5-pro": {
+      "input": 1.25,
+      "output": 10.0
+    },
+    "gemini-pro-latest": {
+      "input": 1.25,
+      "output": 10.0
+    },
+    "default": {
+      "input": 0.3,
+      "output": 2.5
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { postJson, ProviderError, redact } from "./base.mjs";
 
 // Gemini عبر REST. أسماء الموديلات قابلة للتغيير من البيئة، ويتم التحقق منها عبر listModels قبل التشغيل.
-export function geminiProvider({ apiKey, model = "gemini-2.5-flash", fetchImpl = fetch, baseUrl = "https://generativelanguage.googleapis.com/v1beta", timeoutMs = 45_000 } = {}) {
+export function geminiProvider({ apiKey, model = "gemini-3.5-flash", fetchImpl = fetch, baseUrl = "https://generativelanguage.googleapis.com/v1beta", timeoutMs = 45_000 } = {}) {
   const secrets = [apiKey];
   return {
     name: "gemini",
