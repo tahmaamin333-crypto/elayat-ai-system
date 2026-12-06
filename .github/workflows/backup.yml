@@ -1,0 +1,23 @@
+name: النسخ الاحتياطي واختبار الاستعادة
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: نسخة احتياطية + استعادة تجريبية
+        run: node automation/jobs/backup.mjs
+      - name: حفظ النسخة وحالة الاستعادة
+        run: |
+          git config user.name "backup-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add backups reports/backup-status.json 2>/dev/null || true
+          git diff --staged --quiet || { git commit -m "نسخة احتياطية: $(date -u +%Y-%m-%d)"; git push; }
