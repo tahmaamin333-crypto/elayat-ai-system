@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  workflows: write
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -16,7 +17,6 @@ jobs:
           tar -xzf /tmp/payload.tar.gz -C .
           rm -f 1-bootstrap.b64
           rm -f .github/workflows/bootstrap.yml
-          ls -la | head -30
       - name: دفع الملفات
         run: |
           git config user.name "bootstrap-bot"
