@@ -1,0 +1,27 @@
+name: فحص أمني أسبوعي
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: فحص الأسرار في المستودع
+        run: node scripts/secret-scan.mjs
+      - name: تدقيق الاعتماديات
+        run: |
+          npm audit --audit-level=high || echo "تنبيه من npm audit — راجع الثغرات المذكورة أعلاه"
+      - name: فحص إعدادات الـworkflows (صلاحيات صريحة)
+        run: |
+          missing=0
+          for f in .github/workflows/*.yml; do
+            grep -q "^permissions:" "$f" || { echo "لا يوجد permissions صريح في $f"; missing=1; }
+          done
+          exit $missing
