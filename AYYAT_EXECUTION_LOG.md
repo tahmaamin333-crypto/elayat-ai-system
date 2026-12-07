@@ -141,3 +141,10 @@
 - **دورة وكلاء حقيقية** محليًا: `node automation/jobs/daily.mjs` ⇒ ١٠ مهام اتعملت، ٨ اتنفذت، ٨ نداءات ذكاء، **٠ فشل**، التقرير `reports/daily-2026-12-06.md`. المخرجات اتحفظت في `outbox/` كمسودات للمراجعة — **لم يُنشر أي شيء على الموقع**.
 - الاختبارات بعد التعديل: **26/26 ناجحة**.
 - GitHub Secret `GEMINI_API_KEY` اتضاف من متصفح أمين (Settings → Secrets and variables → Actions) وتأكدت رسالة "Repository secret added".
+
+## تحديث 7 ديسمبر — 2:00 ص: تشغيل حقيقي داخل GitHub Actions
+- الـSecret `GEMINI_API_KEY` اتضاف في الريبو: Settings → Secrets and variables → Actions (تأكيد "Repository secret added").
+- تشغيل يدوي لـworkflow «الوكلاء — الدورة اليومية» (workflow_dispatch) **نجح**: https://github.com/tahmaamin333-crypto/elayat-ai-system/actions/runs/47719498894
+- الأكشنز كتبت ودفعت التقرير بنفسها: `reports/daily-2026-12-07.md` ⇒ ١٠ مهام اتعملت، ٨ اتنفذت، **٨ نداءات ذكاء، ٠ فشل**، ومخرجات عربية حقيقية لكل وكيل.
+- `CI — فحص واختبار` نجح على كل الـcommits، وفحص الأسرار جزء من الـCI ⇒ مفيش أي مفتاح في الريبو.
+- تنظيم: ملفات الرفع المكررة (1-…7-) اتطبقت على الملفات الأصلية واتحذفت، وworkflow مؤقت للتنفيذ اتشال بعد ما خلّص.
