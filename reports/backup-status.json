@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-07T08:44:03.929Z",
+  "made": {
+    "file": "backups/backup-2026-12-07T08-44-03-927Z.json",
+    "checksum": "de58b0e8cc661763640e29e2f23490636322e77affb642e890d827db3fce2807",
+    "docs": 0,
+    "at": "2026-12-07T08:44:03.927Z",
+    "bytes": 325
+  },
+  "verified": {
+    "ok": true,
+    "file": "backups/backup-2026-12-07T08-44-03-927Z.json",
+    "at": "2026-12-07T08:44:03.927Z",
+    "docs": 0,
+    "compared": 0,
+    "live_counts": {
+      "tasks": 0,
+      "approvals": 0,
+      "ai_calls": 0,
+      "ai_usage": 0,
+      "settings": 0,
+      "agent_state": 0,
+      "videos": 0,
+      "video_progress": 0,
+      "agents_log": 0,
+      "content_drafts": 0,
+      "tickets": 0
+    },
+    "problems": []
+  }
+}
