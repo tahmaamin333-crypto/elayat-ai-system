@@ -1,8 +1,8 @@
 // دالة Vercel: تمرر كل مسارات /api/* إلى سيرفر اللوحة نفسه بدون تغيير في المنطق.
-// نظام ملفات Vercel مؤقت، فالحالة بتتحفظ على جيت هاب (ريبو خاص):
-//   - أول ما الحاوية تقوم: نقرأ state.json من الريبو ونفكّه في /tmp.
+// نظام ملفات Vercel مؤقت، فالحالة بتتحفظ في Vercel Blob (مخزن خاص):
+//   - أول ما الحاوية تقوم: نقرأ elayat/state.json من الـBlob ونفكّه في /tmp.
 //   - بعد أي طلب بيكتب (POST/DELETE...): نعمل snapshot ونرفعه قبل ما نرد على الطلب.
-// لو التوكن مش مضبوط في الـenv، اللوحة بتشتغل عادي بس من غير تراكم للحالة.
+// احتياطي: لو BLOB_READ_WRITE_TOKEN مش موجود و GH_STATE_TOKEN موجود، بنستخدم ريبو جيت هاب الخاص.
 import fs from "node:fs";
 import path from "node:path";
 import { createServer } from "../src/server.mjs";
@@ -17,12 +17,19 @@ process.env.STORE_DIR = process.env.STORE_DIR || `${BASE}/data`;
 process.env.AUDIT_LOG = process.env.AUDIT_LOG || `${BASE}/data/audit.jsonl`;
 process.env.BACKUP_DIR = process.env.BACKUP_DIR || `${BASE}/backups`;
 
-// ---------- حفظ الحالة على جيت هاب ----------
+// ---------- إعدادات الحفظ ----------
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN || "";
+const BLOB_PATH = process.env.STATE_BLOB_PATH || "elayat/state.json";
+const BLOB_STORE_ID = process.env.BLOB_STORE_ID || (BLOB_TOKEN.split("_")[3] || "");
+const BLOB_API = "https://vercel.com/api/blob";
+const BLOB_BASE = `https://${BLOB_STORE_ID}.private.blob.vercel-storage.com`;
+
 const GH_TOKEN = process.env.GH_STATE_TOKEN || process.env.GITHUB_STATE_TOKEN || "";
 const GH_REPO = process.env.GH_STATE_REPO || "tahmaamin333-crypto/elayat-ai-state";
 const GH_FILE = process.env.GH_STATE_PATH || "state.json";
 const GH_BRANCH = process.env.GH_STATE_BRANCH || "main";
 const GH_API = "https://api.github.com";
+
 const MAX_BYTES = 900 * 1024;
 
 function walk(dir, prefix) {
@@ -67,6 +74,38 @@ function restore(state) {
   return n;
 }
 
+// ---------- Vercel Blob ----------
+async function blobGet() {
+  const res = await fetch(`${BLOB_BASE}/${BLOB_PATH}?cache=0`, {
+    headers: { authorization: `Bearer ${BLOB_TOKEN}` },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Blob GET ${res.status}`);
+  return await res.json();
+}
+
+async function blobPut(state) {
+  const res = await fetch(`${BLOB_API}/?pathname=${encodeURIComponent(BLOB_PATH)}`, {
+    method: "PUT",
+    headers: {
+      authorization: `Bearer ${BLOB_TOKEN}`,
+      "x-api-version": "13",
+      "x-vercel-blob-store-id": BLOB_STORE_ID,
+      "x-vercel-blob-access": "private",
+      "x-content-type": "application/json",
+      "x-add-random-suffix": "0",
+      "x-allow-overwrite": "1",
+      "x-cache-control-max-age": "0",
+      "x-api-blob-request-id": `${BLOB_STORE_ID}:${Date.now()}:${Math.random().toString(16).slice(2)}`,
+      "x-api-blob-request-attempt": "0",
+    },
+    body: JSON.stringify(state),
+  });
+  if (!res.ok) throw new Error(`Blob PUT ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return true;
+}
+
+// ---------- احتياطي: ريبو جيت هاب ----------
 async function gh(method, body) {
   const url = `${GH_API}/repos/${GH_REPO}/contents/${GH_FILE}${method === "GET" ? `?ref=${GH_BRANCH}` : ""}`;
   const res = await fetch(url, {
@@ -85,36 +124,52 @@ async function gh(method, body) {
   return json;
 }
 
-async function hydrate() {
-  if (!GH_TOKEN) { console.warn("[state] GH_STATE_TOKEN مش مضبوط — الحالة مش هتتراكم"); return; }
-  try {
+// ---------- قراءة وكتابة الحالة ----------
+async function loadState() {
+  if (BLOB_TOKEN) return await blobGet();
+  if (GH_TOKEN) {
     const cur = await gh("GET");
-    if (!cur || !cur.content) { console.log("[state] مفيش حالة محفوظة بعد"); return; }
-    const state = JSON.parse(Buffer.from(cur.content, "base64").toString("utf8"));
-    console.log(`[state] اتحمّلت ${restore(state)} ملفات من ${state.savedAt || "?"}`);
+    if (!cur || !cur.content) return null;
+    return JSON.parse(Buffer.from(cur.content, "base64").toString("utf8"));
+  }
+  return undefined; // مفيش أي مخزن مضبوط
+}
+
+async function saveState(state) {
+  if (BLOB_TOKEN) return await blobPut(state);
+  if (GH_TOKEN) {
+    const content = Buffer.from(JSON.stringify(state), "utf8").toString("base64");
+    const cur = await gh("GET");
+    await gh("PUT", {
+      message: `حفظ حالة اللوحة ${new Date().toISOString()}`,
+      content,
+      branch: GH_BRANCH,
+      ...(cur && cur.sha ? { sha: cur.sha } : {}),
+    });
+    return true;
+  }
+  return false;
+}
+
+async function hydrate() {
+  try {
+    const state = await loadState();
+    if (state === undefined) { console.warn("[state] مفيش مخزن مضبوط — الحالة مش هتتراكم"); return; }
+    if (!state) { console.log("[state] مفيش حالة محفوظة بعد"); return; }
+    console.log(`[state] اتحمّلت ${restore(state)} ملفات (${state.savedAt || "?"})`);
   } catch (e) {
     console.error("[state] hydrate failed:", e.message);
   }
 }
 
 async function persist() {
-  if (!GH_TOKEN) return false;
-  const content = Buffer.from(JSON.stringify(snapshot()), "utf8").toString("base64");
-  for (let i = 0; i < 2; i++) {
-    try {
-      const cur = await gh("GET");
-      await gh("PUT", {
-        message: `حفظ حالة اللوحة ${new Date().toISOString()}`,
-        content,
-        branch: GH_BRANCH,
-        ...(cur && cur.sha ? { sha: cur.sha } : {}),
-      });
-      return true;
-    } catch (e) {
-      console.error(`[state] persist ${i + 1} failed:`, e.message);
-    }
+  try {
+    await saveState(snapshot());
+    return true;
+  } catch (e) {
+    console.error("[state] persist failed:", e.message);
+    return false;
   }
-  return false;
 }
 
 await hydrate();
@@ -130,7 +185,7 @@ export default function handler(req, res) {
   res.end = (...args) => {
     if (done) return end(...args);
     done = true;
-    persist().catch(() => {}).finally(() => end(...args));
+    persist().finally(() => end(...args));
     return res;
   };
   return server.emit("request", req, res);
