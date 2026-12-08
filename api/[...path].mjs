@@ -173,19 +173,32 @@ async function persist() {
 }
 
 await hydrate();
+let lastSync = Date.now();
+let inflight = 0;
+
+// نسخة تانية من الحاوية ممكن تكون عندها حالة قديمة، فبنعيد القراءة من المخزن
+// كل ما يعدّي ٣ ثواني من آخر مزامنة (بس لو مفيش طلب شغال في نفس اللحظة).
+async function syncIfStale() {
+  if (inflight > 0) return;
+  if (Date.now() - lastSync < 3000) return;
+  lastSync = Date.now();
+  await hydrate();
+}
 
 const server = createServer({});
 server.on("clientError", (_err, socket) => { try { socket.destroy(); } catch { /* تجاهل */ } });
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
+  await syncIfStale();
   const mutating = !["GET", "HEAD", "OPTIONS"].includes((req.method || "GET").toUpperCase());
   if (!mutating) return server.emit("request", req, res);
+  inflight++;
   const end = res.end.bind(res);
   let done = false;
   res.end = (...args) => {
     if (done) return end(...args);
     done = true;
-    persist().finally(() => end(...args));
+    persist().finally(() => { inflight--; lastSync = Date.now(); end(...args); });
     return res;
   };
   return server.emit("request", req, res);
