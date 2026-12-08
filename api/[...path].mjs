@@ -20,7 +20,7 @@ process.env.BACKUP_DIR = process.env.BACKUP_DIR || `${BASE}/backups`;
 // ---------- إعدادات الحفظ ----------
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN || "";
 const BLOB_PATH = process.env.STATE_BLOB_PATH || "elayat/state.json";
-const BLOB_STORE_ID = process.env.BLOB_STORE_ID || (BLOB_TOKEN.split("_")[3] || "");
+const BLOB_STORE_ID = (process.env.BLOB_STORE_ID || BLOB_TOKEN.split("_")[3] || "").replace(/^store_/, "");
 const BLOB_API = "https://vercel.com/api/blob";
 const BLOB_BASE = `https://${BLOB_STORE_ID}.private.blob.vercel-storage.com`;
 
