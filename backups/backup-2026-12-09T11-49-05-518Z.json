@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-09T11:49:05.518Z",
+  "format": "elayat-backup-v1",
+  "collections": {
+    "tasks": [],
+    "approvals": [],
+    "ai_calls": [],
+    "ai_usage": [],
+    "settings": [],
+    "agent_state": [],
+    "videos": [],
+    "video_progress": [],
+    "agents_log": [],
+    "content_drafts": [],
+    "tickets": []
+  }
+}
