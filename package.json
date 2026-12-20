@@ -16,5 +16,5 @@
     "gemini:check": "node ai/check-models.mjs"
   },
   "engines": { "node": ">=20" },
-  "devDependencies": { "playwright-core": "^1.65.2" }
+  "devDependencies": { "playwright-core": "^1.66.0" }
 }
