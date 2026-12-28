@@ -84,6 +84,13 @@
 </header>
 
 <main>
+  <section id="public-landing">
+    <h2>منظومة إدارة العياط التعليمية</h2>
+    <p>هذه لوحة إدارة داخلية. المتاح للجميع هو مكتبة الفيديوهات التعليمية.</p>
+    <p><a class="primary" href="videos.html" style="display:inline-block;padding:10px 18px;border-radius:10px;text-decoration:none">🎬 افتح مكتبة الفيديوهات</a></p>
+    <p><button class="primary" id="btn-show-login" type="button">دخول الإدارة</button></p>
+  </section>
+
   <div id="login" class="login" hidden>
     <section>
       <h2>دخول لوحة التحكم</h2>
@@ -366,5 +373,15 @@ setInterval(() => { if (!$("app").hidden) load().catch(() => {}); }, 30000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 <script src="https://tahmaamin333-crypto.github.io/site-counter/c.js" data-site="سيستم عياط" defer></script>
+<script>
+(function(){
+  var t = null;
+  try { t = localStorage.getItem("elayat_admin_token"); } catch(e){}
+  var land = document.getElementById("public-landing");
+  if (t && land) { land.hidden = true; }
+  var b = document.getElementById("btn-show-login");
+  if (b) { b.onclick = function(){ var l = document.getElementById("login"); if (l) { l.hidden = false; l.scrollIntoView({behavior:"smooth"}); } }; }
+})();
+</script>
 </body>
 </html>
