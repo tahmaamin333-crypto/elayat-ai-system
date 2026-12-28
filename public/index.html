@@ -204,7 +204,7 @@ async function load() {
     $("app").hidden = false;
     render(s);
   } catch (e) {
-    if (String(e.message).includes("توكن")) { $("login").hidden = false; $("app").hidden = true; }
+    if (String(e.message).includes("توكن")) { if (TOKEN) { $("login").hidden = false; } $("app").hidden = true; }
     else banner(e.message);
   }
 }
