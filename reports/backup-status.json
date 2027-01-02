@@ -1,16 +1,16 @@
 {
-  "at": "2027-01-01T07:24:45.869Z",
+  "at": "2027-01-02T06:53:56.779Z",
   "made": {
-    "file": "backups/backup-2027-01-01T07-24-45-866Z.json",
-    "checksum": "1aa5142f401fe5eb231edb4e7bc369b3c1cefa5949e999d7e0259a0180a4c8bd",
+    "file": "backups/backup-2027-01-02T06-53-56-775Z.json",
+    "checksum": "b20a285fa0b3b079257bc8d757d0abbf4d7dc5aca005c1a44d1bbf4d284ae022",
     "docs": 0,
-    "at": "2027-01-01T07:24:45.866Z",
+    "at": "2027-01-02T06:53:56.775Z",
     "bytes": 325
   },
   "verified": {
     "ok": true,
-    "file": "backups/backup-2027-01-01T07-24-45-866Z.json",
-    "at": "2027-01-01T07:24:45.866Z",
+    "file": "backups/backup-2027-01-02T06-53-56-775Z.json",
+    "at": "2027-01-02T06:53:56.775Z",
     "docs": 0,
     "compared": 0,
     "live_counts": {
