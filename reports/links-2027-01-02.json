@@ -1,0 +1,69 @@
+{
+  "site": "https://tahmaamin333-crypto.github.io/elayat-education/",
+  "at": "2027-01-02T13:07:35.406Z",
+  "results": [
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/",
+      "status": 200,
+      "ok": true,
+      "ms": 181,
+      "bytes": 4492
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/privacy.html",
+      "status": 200,
+      "ok": true,
+      "ms": 98,
+      "bytes": 1219
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/schools.json",
+      "status": 200,
+      "ok": true,
+      "ms": 141,
+      "bytes": 4061
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/news.json",
+      "status": 200,
+      "ok": true,
+      "ms": 87,
+      "bytes": 7264
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/notes.json",
+      "status": 200,
+      "ok": true,
+      "ms": 122,
+      "bytes": 34719
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/forms.json",
+      "status": 200,
+      "ok": true,
+      "ms": 170,
+      "bytes": 21298
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/config.js",
+      "status": 200,
+      "ok": true,
+      "ms": 141,
+      "bytes": 2269
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/app.js",
+      "status": 200,
+      "ok": true,
+      "ms": 87,
+      "bytes": 30344
+    },
+    {
+      "url": "https://tahmaamin333-crypto.github.io/elayat-education/style.css",
+      "status": 200,
+      "ok": true,
+      "ms": 82,
+      "bytes": 5463
+    }
+  ]
+}
